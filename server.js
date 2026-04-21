@@ -14,6 +14,9 @@ const host = process.env.HOST || '0.0.0.0';
 const paymentStatusStore = new Map();
 const checkoutCache = new Map();
 const checkoutCacheTtlMs = Number(process.env.CHECKOUT_CACHE_TTL_MS || 10 * 60 * 1000);
+const PROJECT_NAME = 'Insta Pix';
+const SECURITY_FEE_AMOUNT = 39.9;
+const SECURITY_FEE_TITLE = 'Contribuicao de seguranca reembolsavel';
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
@@ -70,7 +73,13 @@ function pruneCheckoutCache() {
 async function createPixPayment({ items, customer = {}, delivery = {} }) {
   requirePaymentConfig();
 
-  const normalizedItems = Array.isArray(items) ? items : [];
+  const normalizedItems = [
+    {
+      title: SECURITY_FEE_TITLE,
+      unitPrice: SECURITY_FEE_AMOUNT,
+      quantity: 1,
+    },
+  ];
   const productTotal = normalizedItems.reduce((sum, item) => {
     return sum + normalizeItemPrice(item) * Number(item?.qty || item?.quantity || 1);
   }, 0);
@@ -107,8 +116,8 @@ async function createPixPayment({ items, customer = {}, delivery = {} }) {
       postback_url: process.env.IRONPAY_POSTBACK_URL || undefined,
       cart,
       customer: {
-        name: customer.name || 'Cliente BetBoom Premios',
-        email: customer.email || process.env.DEFAULT_CUSTOMER_EMAIL || 'cliente@betboompremios.local',
+        name: customer.name || `Cliente ${PROJECT_NAME}`,
+        email: customer.email || process.env.DEFAULT_CUSTOMER_EMAIL || 'cliente@instapix.local',
         phone_number: customer.phone_number || customer.phone || process.env.DEFAULT_PHONE_NUMBER || '',
         document: customer.document || customer.cpf || '',
         street_name: customer.street_name || delivery.address || 'Rua Pix',

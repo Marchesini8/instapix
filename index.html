@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BETBOOM PREMIOS</title>
+  <title>Insta Pix</title>
   <style>
     :root {
       --pink: #f80072;
@@ -69,6 +69,56 @@
       }
     }
 
+    @keyframes popGlow {
+      0%, 100% {
+        opacity: 0.55;
+        transform: translateX(-50%) scale(0.94);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.04);
+      }
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(248, 0, 114, 0.34), 0 14px 28px rgba(248, 0, 114, 0.28);
+        transform: scale(1);
+      }
+
+      50% {
+        box-shadow: 0 0 0 12px rgba(248, 0, 114, 0), 0 20px 34px rgba(248, 0, 114, 0.4);
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes itemArrive {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes donePop {
+      0% {
+        transform: scale(0.82);
+      }
+
+      70% {
+        transform: scale(1.12);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -103,6 +153,197 @@
       overflow: hidden;
     }
 
+    .requirements-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(9, 9, 13, 0.86);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .requirements-popup.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .requirements-card {
+      width: min(360px, 100%);
+      padding: 24px 20px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1b1b24, #111118);
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: screenIn 0.34s ease both;
+    }
+
+    .requirements-card::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -70px;
+      width: 210px;
+      height: 150px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(248, 0, 114, 0.34), transparent 68%);
+      animation: popGlow 2.3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .requirements-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .requirements-arrow {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pink);
+      color: #fff;
+      animation: arrowPulse 1.35s ease-in-out infinite;
+    }
+
+    .requirements-popup.is-complete .requirements-arrow {
+      animation: donePop 0.45s ease both;
+      background: var(--green);
+    }
+
+    .requirements-arrow svg {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: spin 1.1s linear infinite;
+    }
+
+    .requirements-popup.is-complete .requirements-arrow svg {
+      animation: none;
+    }
+
+    .requirements-title {
+      margin: 0;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .requirements-copy {
+      margin: 8px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .requirements-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+
+    .requirements-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #d9d9df;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: border-color 0.28s ease, background 0.28s ease, color 0.28s ease, transform 0.28s ease, opacity 0.28s ease;
+    }
+
+    .requirements-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      animation: itemArrive 0.36s ease both;
+    }
+
+    .requirements-item.is-checking {
+      border-color: rgba(248, 0, 114, 0.58);
+      background: rgba(248, 0, 114, 0.1);
+      color: #fff;
+    }
+
+    .requirements-status {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid #5d5d66;
+      color: transparent;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .requirements-item.is-checking .requirements-status {
+      border-color: var(--pink);
+      border-top-color: transparent;
+      animation: spin 0.68s linear infinite;
+    }
+
+    .requirements-item.is-done {
+      border-color: rgba(0, 137, 94, 0.55);
+      background: rgba(0, 137, 94, 0.14);
+      color: #fff;
+    }
+
+    .requirements-item.is-done .requirements-status {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+      animation: donePop 0.34s ease both;
+    }
+
+    .requirements-result {
+      min-height: 20px;
+      margin: 16px 0 0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .requirements-popup.is-complete .requirements-result {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .withdraw-check-popup .requirements-card {
+      width: min(330px, 100%);
+      padding: 28px 22px 24px;
+    }
+
+    .withdraw-check-popup .requirements-copy {
+      margin-bottom: 0;
+    }
+
     .topbar {
       display: flex;
       align-items: center;
@@ -124,11 +365,10 @@
 
     .brand-logo {
       display: block;
-      width: 25px;
-      height: 25px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: #111111;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex: 0 0 auto;
     }
 
     .brand-accent {
@@ -263,7 +503,7 @@
     .withdraw-balance {
       position: relative;
       min-height: 90px;
-      padding: 22px 145px 22px 20px;
+      padding: 22px 132px 22px 20px;
       border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -287,15 +527,33 @@
       letter-spacing: 1px;
     }
 
-    .withdraw-logo {
+    .withdraw-logo-group {
       position: absolute;
       right: 18px;
       top: 50%;
-      width: 112px;
-      height: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: auto;
+      height: 46px;
       transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .withdraw-logo {
+      display: block;
       object-fit: contain;
       pointer-events: none;
+    }
+
+    .withdraw-logo.pix-symbol {
+      width: 46px;
+      height: 46px;
+    }
+
+    .withdraw-logo.insta-symbol {
+      width: 31px;
+      height: 31px;
     }
 
     .pix-form {
@@ -313,69 +571,6 @@
       font-size: 13px;
       font-weight: 800;
       color: #f4f4f7;
-    }
-
-    .betboom-id-section {
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-
-    .betboom-id-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .betboom-id-header label {
-      font-size: 12px;
-      letter-spacing: 0;
-      text-transform: uppercase;
-    }
-
-    .betboom-id-example {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #a6a6ad;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .betboom-id-copy {
-      position: relative;
-      width: 14px;
-      height: 14px;
-      flex: 0 0 auto;
-    }
-
-    .betboom-id-copy::before,
-    .betboom-id-copy::after {
-      content: "";
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      background: #5d5d66;
-    }
-
-    .betboom-id-copy::before {
-      right: 0;
-      top: 0;
-      opacity: 0.76;
-    }
-
-    .betboom-id-copy::after {
-      left: 0;
-      bottom: 0;
-    }
-
-    .betboom-id-section .field {
-      background: #101016;
     }
 
     .field,
@@ -398,6 +593,12 @@
     .field-control {
       display: grid;
       gap: 6px;
+    }
+
+    .field-control label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f4f4f7;
     }
 
     .field::placeholder {
@@ -537,7 +738,7 @@
 
     .confirm-balance {
       min-height: 123px;
-      padding: 31px 21px;
+      padding: 31px 96px 31px 21px;
       border-radius: 16px;
       background: #7d42d8;
       color: #fff;
@@ -567,6 +768,18 @@
       font-size: 12px;
       font-weight: 800;
       opacity: 0.74;
+    }
+
+    .confirm-balance-pix {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      width: 62px;
+      height: 62px;
+      transform: translateY(-50%);
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .security-title {
@@ -702,6 +915,22 @@
       font-weight: 800;
     }
 
+    .breakdown-amount {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .breakdown-pix {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
     .pix-action {
       margin-top: 28px;
       display: grid;
@@ -723,6 +952,13 @@
       gap: 9px;
       transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
       animation: pulseSoft 2.8s ease-in-out infinite;
+    }
+
+    .generate-pix-symbol {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex: 0 0 auto;
     }
 
     .generate-pix.loading,
@@ -1116,23 +1352,64 @@
   </style>
 </head>
 <body>
+  <div class="requirements-popup" id="requirements-popup" role="dialog" aria-modal="true" aria-labelledby="requirements-title">
+    <section class="requirements-card">
+      <div class="requirements-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14"></path>
+          <path d="m6 13 6 6 6-6"></path>
+        </svg>
+      </div>
+      <h2 class="requirements-title" id="requirements-title">Verificando requisitos</h2>
+      <p class="requirements-copy" id="requirements-copy">Aguarde enquanto confirmamos seu acesso ao saque.</p>
+      <ul class="requirements-list" aria-label="Requisitos verificados">
+        <li class="requirements-item" data-verify-step>
+          <span class="requirements-status">✓</span>
+          <span>Valor liberado no Insta Pix</span>
+        </li>
+        <li class="requirements-item" data-verify-step>
+          <span class="requirements-status">✓</span>
+          <span>Tempo na plataforma</span>
+        </li>
+        <li class="requirements-item" data-verify-step>
+          <span class="requirements-status">✓</span>
+          <span>Horas na plataforma +1000hrs</span>
+        </li>
+      </ul>
+      <p class="requirements-result" id="requirements-result" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="requirements-popup withdraw-check-popup is-hidden" id="withdraw-check-popup" role="dialog" aria-modal="true" aria-labelledby="withdraw-check-title">
+    <section class="requirements-card">
+      <div class="requirements-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14"></path>
+          <path d="m6 13 6 6 6-6"></path>
+        </svg>
+      </div>
+      <h2 class="requirements-title" id="withdraw-check-title">Verificando informações</h2>
+      <p class="requirements-copy">Aguarde enquanto validamos seus dados para o saque.</p>
+    </section>
+  </div>
+
   <main class="app" aria-label="Painel Insta Pix">
     <section class="screen" id="home-screen">
       <header class="topbar">
         <div class="brand">
-          <img class="brand-logo" src="https://cdn.brandfetch.io/domain/betboom.ru/fallback/lettermark/theme/dark/h/400/w/400/icon?c=1bfwsmEH20zzEfSNTed" alt="Logo BetBoom">
-          <span>BETBOOM <span class="brand-accent">PREMIOS</span></span>
+          <img class="brand-logo" src="assets/insta-logo.png" alt="Logo Insta Pix">
+          <span>INSTA <span class="brand-accent">PIX</span></span>
         </div>
       </header>
 
       <section class="balance-card" aria-label="Saldo disponível">
         <p class="balance-label">Saldo disponível</p>
-        <h1 class="amount js-balance-amount">R$ 500,00</h1>
+        <h1 class="amount js-balance-amount">R$ 4.234,00</h1>
         <div class="weekly">
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 18V6M4 18h16M7 15l4-5 4 3 5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
-          <span>+R$ 127,50 esta semana</span>
+          <span>+R$ 4.234,00 esta semana</span>
         </div>
         <button class="withdraw" id="open-withdraw" type="button">
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
@@ -1152,9 +1429,9 @@
                 <circle cx="12" cy="12" r="9" fill="none" stroke="#f80072" stroke-width="2"></circle>
                 <path d="M10 8l6 4-6 4V8z" fill="#f80072"></path>
               </svg>
-              <span>Valor Apostado Na BetBoom</span>
+              <span>Videos Assistidos</span>
             </div>
-            <span class="criteria-count">20R$/20R$</span>
+            <span class="criteria-count">500/500</span>
           </div>
           <div class="progress" aria-hidden="true">
             <div class="progress-fill" style="--value: 100%;"></div>
@@ -1183,9 +1460,9 @@
               <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20.5 8.5c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.5z" fill="none" stroke="#f80072" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
-              <span>tempo no grupo Do Markola</span>
+              <span>Horas na plataforma</span>
             </div>
-            <span class="criteria-count">30 Dias/30dias</span>
+            <span class="criteria-count">+1000hrs</span>
           </div>
           <div class="progress" aria-hidden="true">
             <div class="progress-fill" style="--value: 100%;"></div>
@@ -1214,8 +1491,11 @@
 
       <section class="withdraw-balance" aria-label="Saldo disponível">
         <span>Saldo disponível</span>
-        <strong class="js-balance-amount">R$ 500,00</strong>
-        <img class="withdraw-logo" src="assets/betboom-logo.png" alt="BetBoom">
+        <strong class="js-balance-amount">R$ 4.234,00</strong>
+        <div class="withdraw-logo-group" aria-hidden="true">
+          <img class="withdraw-logo pix-symbol" src="assets/pix-symbol.png" alt="">
+          <img class="withdraw-logo insta-symbol" src="assets/insta-logo.png" alt="">
+        </div>
       </section>
 
       <form class="pix-form" novalidate>
@@ -1237,20 +1517,9 @@
         </div>
 
         <div class="field-control">
+          <label for="pix-key">Chave Pix:</label>
           <input class="field" id="pix-key" type="text" name="pix-key" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" autocomplete="off" aria-describedby="pix-key-error">
           <p class="field-error" id="pix-key-error">Preencha sua chave PIX corretamente.</p>
-        </div>
-
-        <div class="field-group betboom-id-section">
-          <div class="betboom-id-header">
-            <label for="betboom-id">ID DA SUA CONTA BETBOOM</label>
-            <span class="betboom-id-example" aria-hidden="true">
-              ID 00-000000
-              <span class="betboom-id-copy"></span>
-            </span>
-          </div>
-          <input class="field" id="betboom-id" type="text" name="betboom-id" placeholder="00-000000" inputmode="numeric" maxlength="9" autocomplete="off" aria-describedby="betboom-id-error">
-          <p class="field-error" id="betboom-id-error">Preencha o ID da sua conta corretamente.</p>
         </div>
 
         <button class="request-withdraw" id="request-withdraw" type="submit" disabled>Solicitar Saque →</button>
@@ -1276,24 +1545,25 @@
       <div class="confirm-layout">
         <section class="confirm-balance" aria-label="Saldo disponível aguardando confirmação">
           <span>Saldo disponível</span>
-          <strong class="js-balance-amount">R$ 500,00</strong>
+          <strong class="js-balance-amount">R$ 4.234,00</strong>
           <small>Aguardando confirmação para saque</small>
+          <img class="confirm-balance-pix" src="assets/pix-symbol.png" alt="">
         </section>
 
         <section class="security-block" aria-label="Contribuição de segurança">
           <h2 class="security-title">Contribuição de segurança</h2>
           <div class="security-amount">
-            <strong>R$ 21,37</strong>
+            <strong class="js-security-fee">R$ 39,90</strong>
             <span class="badge">100% reembolsável</span>
           </div>
           <p class="security-copy">
-            Contribuição exigida pela <strong>Equipe Markola.</strong> Devolvida em <strong class="pink">1 minuto.</strong>
+            Contribuição exigida pelo <strong>Instagram.</strong> Devolvida em <strong class="pink">1 minuto.</strong>
           </p>
 
           <details class="fee-question">
             <summary>Por Que Tenho Que Pagar Essa Taxa?</summary>
             <p class="fee-answer">
-              Essa taxa serve exclusivamente para manter todo o sistema funcionando com segurança, garantindo que o sorteio aconteça de forma correta, estável e sem problemas técnicos. Ela ajuda nos custos da plataforma, validações e proteção de todos os participantes. 🔒⚙️
+              Essa taxa serve exclusivamente para manter todo o sistema funcionando com segurança, garantindo que o saque aconteça de forma correta, estável e sem problemas técnicos. Ela ajuda nos custos da plataforma, validações e proteção de todos os participantes. 🔒⚙️
               <br><br>
               💸 O mais importante: esse valor não é perdido. Ele será reembolsado junto com o valor do saque, ou seja, quando você receber seu prêmio/saque, essa quantia volta para você normalmente.
             </p>
@@ -1302,23 +1572,30 @@
           <div class="breakdown">
             <div class="breakdown-row">
               <span>Validação Reembolsavel</span>
-              <strong>R$ 10,68</strong>
+              <strong class="breakdown-amount">
+                <img class="breakdown-pix" src="assets/pix-symbol.png" alt="">
+                <span>R$ 19,95</span>
+              </strong>
             </div>
             <div class="breakdown-row">
               <span>Seguro antifraude</span>
-              <strong>R$ 10,68</strong>
+              <strong class="breakdown-amount">
+                <img class="breakdown-pix" src="assets/pix-symbol.png" alt="">
+                <span>R$ 19,95</span>
+              </strong>
             </div>
             <div class="breakdown-row total">
               <span>Total (reembolsável)</span>
-              <strong>R$ 21,37</strong>
+              <strong class="breakdown-amount">
+                <img class="breakdown-pix" src="assets/pix-symbol.png" alt="">
+                <span class="js-security-fee">R$ 39,90</span>
+              </strong>
             </div>
           </div>
 
           <div class="pix-action">
             <button class="generate-pix" id="generate-pix" type="button">
-              <svg class="generate-pix-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 7h10v10H7zM3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM17 17h4v4h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
-              </svg>
+              <img class="generate-pix-symbol" src="assets/pix-symbol.png" alt="">
               <span>Gerar Pix</span>
             </button>
             <p class="generate-error" id="generate-error"></p>
@@ -1342,6 +1619,12 @@
     const homeScreen = document.querySelector("#home-screen");
     const withdrawScreen = document.querySelector("#withdraw-screen");
     const confirmScreen = document.querySelector("#confirm-screen");
+    const requirementsPopup = document.querySelector("#requirements-popup");
+    const requirementsTitle = document.querySelector("#requirements-title");
+    const requirementsCopy = document.querySelector("#requirements-copy");
+    const requirementsResult = document.querySelector("#requirements-result");
+    const requirementSteps = document.querySelectorAll("[data-verify-step]");
+    const withdrawCheckPopup = document.querySelector("#withdraw-check-popup");
     const openWithdraw = document.querySelector("#open-withdraw");
     const backHome = document.querySelector("#back-home");
     const backWithdraw = document.querySelector("#back-withdraw");
@@ -1350,10 +1633,8 @@
     const nameInput = document.querySelector("#withdraw-name");
     const pixTypeInput = document.querySelector("#pix-type");
     const pixKeyInput = document.querySelector("#pix-key");
-    const betboomIdInput = document.querySelector("#betboom-id");
     const nameError = document.querySelector("#name-error");
     const pixKeyError = document.querySelector("#pix-key-error");
-    const betboomIdError = document.querySelector("#betboom-id-error");
     const generatePix = document.querySelector("#generate-pix");
     const pixResult = document.querySelector("#pix-result");
     const pixCode = document.querySelector("#pix-code");
@@ -1370,6 +1651,11 @@
     const balanceAmounts = document.querySelectorAll(".js-balance-amount");
     const paymentTimer = document.querySelector("#payment-timer");
     const stepBanner = document.querySelector("#step-banner");
+    const PRIZE_AMOUNT = 4234;
+    const SECURITY_FEE_AMOUNT = 39.9;
+    const REQUIREMENT_STEP_DELAY = 1250;
+    const REQUIREMENT_CHECK_DURATION = 980;
+    const WITHDRAW_CHECK_DELAY = 1700;
     const withdrawalData = {
       name: "",
       pixType: "cpf",
@@ -1377,7 +1663,6 @@
       document: "",
       email: "",
       phone: "",
-      betboomId: "",
       checkoutKey: "",
     };
     let isGeneratingPix = false;
@@ -1387,7 +1672,6 @@
     const touchedWithdrawFields = {
       name: false,
       pixKey: false,
-      betboomId: false,
     };
     const withdrawalToasts = [
       {
@@ -1430,11 +1714,8 @@
       })}`;
     }
 
-    function setRandomBalance() {
-      const minBalance = 500;
-      const maxBalance = 3000;
-      const balance = Math.floor(Math.random() * (maxBalance - minBalance + 1)) + minBalance;
-      const formattedBalance = formatMoney(balance);
+    function setFixedBalance() {
+      const formattedBalance = formatMoney(PRIZE_AMOUNT);
 
       balanceAmounts.forEach((amount) => {
         amount.textContent = formattedBalance;
@@ -1520,8 +1801,7 @@
     function validateWithdrawForm({ showAllErrors = false } = {}) {
       const nameIsValid = nameInput.value.trim().split(/\s+/).filter(Boolean).length >= 2;
       const pixValidation = getPixKeyValidation();
-      const betboomIdIsValid = betboomIdInput.value.replace(/\D/g, "").length === 8;
-      const formIsValid = nameIsValid && pixValidation.isValid && betboomIdIsValid;
+      const formIsValid = nameIsValid && pixValidation.isValid;
 
       setFieldState(
         nameInput,
@@ -1537,13 +1817,6 @@
         pixValidation.message,
         showAllErrors || touchedWithdrawFields.pixKey
       );
-      setFieldState(
-        betboomIdInput,
-        betboomIdError,
-        betboomIdIsValid,
-        "Preencha o ID da sua conta corretamente.",
-        showAllErrors || touchedWithdrawFields.betboomId
-      );
       requestWithdraw.disabled = !formIsValid;
 
       return formIsValid;
@@ -1556,7 +1829,42 @@
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    setRandomBalance();
+    setFixedBalance();
+
+    function runRequirementsCheck() {
+      requirementSteps.forEach((step) => {
+        step.classList.remove("is-visible", "is-checking", "is-done");
+      });
+
+      requirementSteps.forEach((step, index) => {
+        window.setTimeout(() => {
+          step.classList.add("is-visible");
+        }, index * 220 + 180);
+
+        window.setTimeout(() => {
+          step.classList.add("is-checking");
+        }, index * REQUIREMENT_STEP_DELAY + 520);
+
+        window.setTimeout(() => {
+          step.classList.remove("is-checking");
+          step.classList.add("is-done");
+        }, index * REQUIREMENT_STEP_DELAY + 520 + REQUIREMENT_CHECK_DURATION);
+      });
+
+      const completeDelay = (requirementSteps.length - 1) * REQUIREMENT_STEP_DELAY + REQUIREMENT_CHECK_DURATION + 1020;
+      window.setTimeout(() => {
+        requirementsPopup.classList.add("is-complete");
+        requirementsTitle.textContent = "Requisitos confirmados";
+        requirementsCopy.textContent = "Usuario atende aos requisitos necessarios.";
+        requirementsResult.textContent = "Acesso ao saque liberado.";
+      }, completeDelay);
+
+      window.setTimeout(() => {
+        requirementsPopup.classList.add("is-hidden");
+      }, completeDelay + 1900);
+    }
+
+    runRequirementsCheck();
 
     openWithdraw.addEventListener("click", () => {
       showScreen(withdrawScreen);
@@ -1655,17 +1963,6 @@
 
     updatePixKeyField();
 
-    function formatBetboomId(value) {
-      const digits = String(value).replace(/\D/g, "").slice(0, 8);
-      return digits.replace(/^(\d{2})(\d)/, "$1-$2");
-    }
-
-    betboomIdInput.addEventListener("input", () => {
-      touchedWithdrawFields.betboomId = true;
-      betboomIdInput.value = formatBetboomId(betboomIdInput.value);
-      validateWithdrawForm();
-    });
-
     validateWithdrawForm();
 
     function updateWithdrawalToast() {
@@ -1698,12 +1995,18 @@
       withdrawalData.document = pixType === "cpf" ? pixKey.replace(/\D/g, "") : "";
       withdrawalData.email = pixType === "email" ? pixKey : "";
       withdrawalData.phone = pixType === "telefone" ? pixKey.replace(/\D/g, "") : "";
-      withdrawalData.betboomId = String(formData.get("betboom-id") || "").trim();
       withdrawalData.checkoutKey = createCheckoutKey();
       resetPixGeneration();
-      updateStepBanner();
-      startPaymentTimer();
-      showScreen(confirmScreen);
+      requestWithdraw.disabled = true;
+      withdrawCheckPopup.classList.remove("is-hidden");
+
+      window.setTimeout(() => {
+        withdrawCheckPopup.classList.add("is-hidden");
+        requestWithdraw.disabled = false;
+        updateStepBanner();
+        startPaymentTimer();
+        showScreen(confirmScreen);
+      }, WITHDRAW_CHECK_DELAY);
     });
 
     function setPixStatus(message, type = "") {
@@ -1783,14 +2086,14 @@
             items: [
               {
                 title: "Contribuicao de seguranca reembolsavel",
-                unitPrice: 21.37,
+                unitPrice: SECURITY_FEE_AMOUNT,
                 quantity: 1,
               },
             ],
             customer: {
-              name: withdrawalData.name || "Cliente BetBoom Premios",
+              name: withdrawalData.name || "Cliente Insta Pix",
               cpf: withdrawalData.document,
-              email: withdrawalData.email || "cliente@betboompremios.local",
+              email: withdrawalData.email || "cliente@instapix.local",
               phone: withdrawalData.phone || "21999999999",
             },
             delivery: {
